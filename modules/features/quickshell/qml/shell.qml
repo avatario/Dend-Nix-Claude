@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════
 // shell.qml: ported from the old build (modules/homeManager/quickshell)
-// CHANGED: colours come from Palette.qml (generated from the colors module)
+// CHANGED: colours come from SolanoidColors.qml (generated from the colors module)
 // ════════════════════════════════════════════════════════════════════
 import Quickshell
 

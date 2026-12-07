@@ -1,20 +1,28 @@
 # ══════════════════════════════════════════════════════════════════════
-# Feature: quickshell — notifications + clock popup (NEW, decision Q5)
-# Your QML from the old build (modules/homeManager/quickshell), recoloured:
-# every hard-coded colour now comes from Palette.qml, generated below from the
-# colors module. Installed as /etc/xdg/quickshell/default, which quickshell finds
-# on its own, so a plain `qs` (started by Hyprland) and
-# `qs ipc call clock toggle` (SUPER+T) work without paths.
+# Feature: quickshell — "solanoid", the desktop shell: notifications + clock popup
+# (NEW, decision Q5). Your QML from the old build (modules/homeManager/quickshell),
+# recoloured: every hard-coded colour comes from SolanoidColors.qml, generated below
+# from the colors module.
+#
+# CHANGED 2026-12-07 ("fix solanoid"):
+#   • the colour singleton was called Palette.qml, but QtQuick has its own `Palette`
+#     type, which won: every colour was undefined (white clock, warnings in qs log).
+#     Renamed to SolanoidColors.
+#   • it is a command again, as on the old build: `solanoid` = quickshell with this
+#     config baked in (QS_CONFIG_PATH), so
+#       solanoid                         start the shell (Hyprland autostart)
+#       solanoid ipc call clock toggle   clock popup (SUPER+T)
+#       solanoid log                     its log
 # Provides: notification daemon (cards top-right), clock popup (IPC target "clock").
 # ══════════════════════════════════════════════════════════════════════
-{ config, ... }:
+{ config, moduleWithSystem, ... }:
 let
   c = config.colors;
 in {
-  flake.nixosModules.quickshell = { pkgs, ... }:
+  perSystem = { pkgs, ... }:
     let
-      # ── Palette singleton for the QML ──
-      palette = pkgs.writeText "Palette.qml" ''
+      # ── Colour singleton for the QML ──
+      colors = pkgs.writeText "SolanoidColors.qml" ''
         pragma Singleton
         // Generated from the flake's colors module (system/systemTheme/colors.nix). Do not edit.
         import Quickshell
@@ -34,14 +42,25 @@ in {
         }
       '';
 
-      # ── The config folder: your QML + the palette ──
-      shellConfig = pkgs.runCommand "quickshell-config" { } ''
+      # ── The config folder: your QML + the colours ──
+      shellConfig = pkgs.runCommand "solanoid-config" { } ''
         mkdir -p $out
         cp ${./qml}/*.qml $out/
-        cp ${palette} $out/Palette.qml
+        cp ${colors} $out/SolanoidColors.qml
       '';
     in {
-      environment.systemPackages = [ pkgs.quickshell ];
-      environment.etc."xdg/quickshell/default".source = shellConfig;
+      packages.solanoid = pkgs.writeShellApplication {
+        name = "solanoid";
+        text = ''
+          export QS_CONFIG_PATH=${shellConfig}
+          exec ${pkgs.lib.getExe pkgs.quickshell} "$@"
+        '';
+        meta.description = "solanoid: quickshell notifications + clock popup";
+      };
     };
+
+  # `solanoid` (and plain `qs`) on PATH; Hyprland calls solanoid by store path
+  flake.nixosModules.quickshell = moduleWithSystem ({ self', ... }: { pkgs, ... }: {
+    environment.systemPackages = [ self'.packages.solanoid pkgs.quickshell ];
+  });
 }

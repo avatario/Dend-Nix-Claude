@@ -62,10 +62,9 @@ hl.on("hyprland.start", function()
     --hl.exec_cmd("kdeconnect-app", { workspace = "special:hidden silent" })
     hl.exec_cmd(nix.hypridle) -- CHANGED: runs with a generated config (lock 10 min, screens off 15 min)
     -- NEW (old-build import):
-    hl.exec_cmd(nix.quickshell)  -- notifications + clock popup (/etc/xdg/quickshell/default)
+    hl.exec_cmd(nix.solanoid)    -- solanoid (quickshell): notifications + clock popup
     hl.exec_cmd(nix.clipWatch)   -- clipboard history for SUPER+MOD5+P
     hl.exec_cmd(nix.keepassxc, { workspace = "special:passwords silent" }) -- SUPER+P shows it
-    --hl.exec_cmd("solanoid")
 end)
 
 -- ── Cursor ── CHANGED: the package is now installed by the theme feature

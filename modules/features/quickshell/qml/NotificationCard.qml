@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════
 // NotificationCard.qml: ported from the old build (modules/homeManager/quickshell)
-// CHANGED: colours come from Palette.qml (generated from the colors module)
+// CHANGED: colours come from SolanoidColors.qml (generated from the colors module)
 // ════════════════════════════════════════════════════════════════════
 import QtQuick 
 import QtQuick.Controls 
@@ -57,11 +57,11 @@ Item { id: root
   function urgencyColor() {
     switch (notification.urgency) {
     case NotificationUrgency.Critical:
-      return Palette.red;
+      return SolanoidColors.red;
     case NotificationUrgency.Low:
-      return Palette.midtone; 
+      return SolanoidColors.midtone; 
     default:
-      return Palette.accent;
+      return SolanoidColors.accent;
     }
   }
 
@@ -126,7 +126,7 @@ Item { id: root
     implicitHeight: contentColumn.implicitHeight + 16
 
     radius: 12
-    color: Palette.backgroundTranslucent
+    color: SolanoidColors.backgroundTranslucent
     border.width: 2
     border.color: root.urgencyColor()
 
@@ -173,7 +173,7 @@ Item { id: root
             visible: text.length > 0
             font.pointSize: 12
             font.bold: true
-            color: Palette.accent
+            color: SolanoidColors.accent
             elide: Text.ElideRight
             maximumLineCount: 2
             wrapMode: Text.WordWrap
@@ -207,7 +207,7 @@ Item { id: root
               width: appRow.width - appIcon.width - (appIcon.visible ? appRow.spacing : 0)
               text: notification.appName || "Unknown app"
               font.pixelSize: 10
-              color: Palette.foregroundAccent
+              color: SolanoidColors.foregroundAccent
               elide: Text.ElideRight
               verticalAlignment: Text.AlignVCenter
             }
@@ -219,7 +219,7 @@ Item { id: root
         anchors.left: parent.left
         anchors.right: parent.right
         height: 2
-        color: Palette.panel
+        color: SolanoidColors.panel
 
         Rectangle {
           anchors.left: parent.left
@@ -262,10 +262,10 @@ Item { id: root
           text: notification.body
           visible: text.length > 0
           font.pointSize: 11
-          color: Palette.foreground
+          color: SolanoidColors.foreground
           wrapMode: Text.WordWrap
           textFormat: Text.AutoText
-          linkColor: Palette.accent
+          linkColor: SolanoidColors.accent
         }
 
       }
@@ -292,17 +292,17 @@ Item { id: root
 
               Text {
                 text: modelData.text
-                color: Palette.foreground
+                color: SolanoidColors.foreground
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter
               }
             }
 
             background: Rectangle {
-              color: parent.down ? Palette.selection : Palette.panel
+              color: parent.down ? SolanoidColors.selection : SolanoidColors.panel
               radius: 6
               border.width: 1
-              border.color: Palette.midtone
+              border.color: SolanoidColors.midtone
             }
           }
         }
@@ -317,16 +317,16 @@ Item { id: root
 
         contentItem: Text {
           text: parent.text
-          color: Palette.foreground
+          color: SolanoidColors.foreground
           horizontalAlignment: Text.AlignHCenter
           verticalAlignment: Text.AlignVCenter
         }
 
         background: Rectangle {
-          color: parent.down ? Palette.selection : Palette.panel
+          color: parent.down ? SolanoidColors.selection : SolanoidColors.panel
           radius: 6
           border.width: 1
-          border.color: Palette.midtone
+          border.color: SolanoidColors.midtone
         }
       }
     }

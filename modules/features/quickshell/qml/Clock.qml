@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════
 // Clock.qml: ported from the old build (modules/homeManager/quickshell)
-// CHANGED: colours come from Palette.qml (generated from the colors module)
+// CHANGED: colours come from SolanoidColors.qml (generated from the colors module)
 // ════════════════════════════════════════════════════════════════════
 import Quickshell
 import Quickshell.Io
@@ -60,9 +60,9 @@ Variants {
       Rectangle { id: clockBox
         anchors.centerIn: parent
         radius: 12
-        color: Palette.backgroundTranslucent
+        color: SolanoidColors.backgroundTranslucent
         border.width: 1
-        border.color: Palette.borderTranslucent
+        border.color: SolanoidColors.borderTranslucent
         width: 360
         height: 140
 
@@ -73,7 +73,7 @@ Variants {
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Time.popupTime
-            color: Palette.foreground
+            color: SolanoidColors.foreground
             font.pixelSize: 40
             font.bold: true
           }
@@ -81,7 +81,7 @@ Variants {
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Time.popupDate
-            color: Palette.foregroundAccent
+            color: SolanoidColors.foregroundAccent
             font.pixelSize: 19
           }
         }

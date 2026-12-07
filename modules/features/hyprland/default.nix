@@ -92,7 +92,7 @@ in {
           obsidian = "${getExe pkgs.obsidian}";
           screenshot = "${getExe self'.packages.screenshot}";
           -- NEW (old-build import)
-          quickshell = "${getExe pkgs.quickshell}";
+          solanoid = "${getExe self'.packages.solanoid}"; -- CHANGED 2026-12-07: quickshell config as a command
           clipWatch = "${clipWatch}";
           clipPick = "${clipPick}";
           calculator = "${getExe pkgs.qalculate-qt}";
