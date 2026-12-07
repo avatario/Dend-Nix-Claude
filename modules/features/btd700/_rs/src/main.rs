@@ -63,6 +63,10 @@ fn state(dev: &mut File) -> u8 {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let usage = || die(2, "usage: btd700 connect [secs] | disconnect | status");
+    if !matches!(args.first().map(String::as_str), Some("connect" | "disconnect" | "status")) {
+        usage()
+    }
     let mut dev = open();
     match args.first().map(String::as_str) {
         Some("status") => println!("{}", STATES.get(state(&mut dev) as usize).unwrap_or(&"unknown")),
@@ -78,6 +82,6 @@ fn main() {
             }
             die(1, "headset did not connect (is it on and paired?)")
         }
-        _ => die(2, "usage: btd700 connect [secs] | disconnect | status"),
+        _ => usage(),
     }
 }

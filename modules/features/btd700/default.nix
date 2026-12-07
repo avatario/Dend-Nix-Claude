@@ -61,8 +61,40 @@
     let
       btd700 = self'.packages.btd700;
       btd700d = self'.packages.btd700d;
+
+      # ── App-menu front end (NEW 2026-12-07) ──
+      # "BTD 700 Headset" in fuzzel: pick Connect / Disconnect / Status, the answer
+      # comes back as a notification (quickshell shows it).
+      btd700-gui = pkgs.writeShellApplication {
+        name = "btd700-gui";
+        runtimeInputs = [ btd700 pkgs.fuzzel pkgs.libnotify ];
+        text = ''
+          choice=$(printf 'Connect\nDisconnect\nStatus\n' \
+            | fuzzel --dmenu --prompt "BTD 700> " --lines 3) || exit 0
+          case "$choice" in
+            Connect)    cmd=(connect 30) ;;
+            Disconnect) cmd=(disconnect) ;;
+            Status)     cmd=(status) ;;
+            *) exit 0 ;;
+          esac
+          [ "$choice" = Connect ] && notify-send -a btd700 -i audio-headphones "BTD 700" "Connecting…"
+          if out=$(btd700 "''${cmd[@]}" 2>&1); then urgency=normal; else urgency=critical; fi
+          [ -n "$out" ] || out="done"
+          notify-send -a btd700 -u "$urgency" -i audio-headphones "BTD 700: $choice" "''${out#btd700: }"
+        '';
+      };
+      btd700-desktop = pkgs.makeDesktopItem {
+        name = "btd700";
+        desktopName = "BTD 700 Headset";
+        genericName = "Bluetooth headset";
+        comment = "Connect, disconnect or check the HDB 630 on the Sennheiser BTD 700 dongle";
+        exec = "${btd700-gui}/bin/btd700-gui";
+        icon = "audio-headphones";
+        categories = [ "AudioVideo" "Audio" "Settings" ];
+        keywords = [ "bluetooth" "headphones" "sennheiser" "btd700" "hdb630" ];
+      };
     in {
-      environment.systemPackages = [ btd700 btd700d ];
+      environment.systemPackages = [ btd700 btd700d btd700-gui btd700-desktop ];
 
       # ── udev: access for the logged-in user + auto-connect on plug-in ──
       # 70- sorts before 73-seat-late, which applies the uaccess tag.

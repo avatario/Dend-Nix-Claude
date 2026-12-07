@@ -25,7 +25,9 @@ in {
         scrollback.lines = 10000;
 
         # ── Colours from the flake palette ──
-        colors = {
+        # CHANGED 2026-12-07: foot 1.24 renamed [colors] to [colors-dark] (+ [colors-light]);
+        # the old name printed one "deprecated" warning per key in every new terminal.
+        colors-dark = {
           alpha = "0.90";
           background = c.common.background;
           foreground = c.common.foreground;
