@@ -13,12 +13,11 @@
   ];
 
   # ── Systems ────────────────────────────────────────────────────────
-  config = {
-    # CHANGED: Linux only. The Hyprland wrapper and the screenshot tool can't build
-    # on Darwin, which made `nix flake check` fail there.
-    systems = [
-      "x86_64-linux"
-      "aarch64-linux"
-    ];
-  };
+  # CHANGED: Linux only. The Hyprland wrapper and the screenshot tool can't build
+  # on Darwin, which made `nix flake check` fail there.
+  # (Top level, not in `config = { }`: mixing both with flake-file.* breaks evaluation.)
+  systems = [
+    "x86_64-linux"
+    "aarch64-linux"
+  ];
 }

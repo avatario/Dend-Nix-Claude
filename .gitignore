@@ -1,2 +1,4 @@
 /result
 *.qcow2
+# NEW: the pass store lives in the repo folder but must never be committed
+/private/passwords/

@@ -41,7 +41,7 @@ let
       hash="$(printf '%s' "$pw1" | mkpasswd -m yescrypt --stdin)"
       unset pw1 pw2
       case "$hash" in
-        '$y$'*) ;;
+        "\$y\$"*) ;; # yescrypt prefix (escaped, not single-quoted: shellcheck SC2016)
         *) echo "mkpasswd failed; nothing changed." >&2; exit 1 ;;
       esac
 
