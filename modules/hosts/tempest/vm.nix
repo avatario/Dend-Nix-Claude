@@ -6,6 +6,8 @@
 # and keeps its password files (/persist/passwords, set-password).
 #
 # Run:   nix run .#tempest-vm            (disk kept in ~/tempest-vm/tempest.qcow2)
+#        TEMPEST_VM_GL=1 nix run .#tempest-vm   host OpenGL (virgl): fast, needs a real
+#                                                 GPU on the host (not WSL: no render node)
 # Fresh: rm ~/tempest-vm/tempest.qcow2
 # Login in the VM only: solanum / test, sheogorath / test
 # ══════════════════════════════════════════════════════════════════════
@@ -18,8 +20,9 @@
         diskSize = 32768;
         graphics = true;
         resolution = { x = 1920; y = 1080; };
-        # Hyprland needs GL: virtio GPU with host OpenGL (virgl), shown in a GTK window
-        qemu.options = [ "-vga none" "-device virtio-vga-gl" "-display gtk,gl=on,zoom-to-fit=on" ];
+        # The GPU + window are picked by the tempest-vm launcher below (plain virtio-vga,
+        # guest renders in software = works everywhere incl. WSLg; or virgl with GL).
+        qemu.options = [ "-vga none" ];
 
         # Same layout as the real disks.nix: tmpfs root, /persist and /home kept.
         # The VM's one disk image is /persist; /home is a folder on it.
@@ -54,8 +57,9 @@
         script = "mkdir -p -m 0755 /persist/home";
       };
 
-      # virtio-gpu has no hardware cursor planes
+      # virtio-gpu has no hardware cursor planes; without virgl Mesa renders in software
       environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
+      environment.sessionVariables.AQ_NO_ATOMIC = "1";
       # the VM has no SMART disks
       services.smartd.enable = lib.mkForce false;
     };
@@ -68,6 +72,12 @@
       text = ''
         mkdir -p "$HOME/tempest-vm"
         export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$HOME/tempest-vm/tempest.qcow2}"
+        if [ "''${TEMPEST_VM_GL:-0}" = 1 ]; then
+          gpu="-device virtio-vga-gl -display gtk,gl=on,zoom-to-fit=on"
+        else
+          gpu="-device virtio-vga,xres=1920,yres=1080 -display gtk,zoom-to-fit=on"
+        fi
+        export QEMU_OPTS="$gpu ''${QEMU_OPTS:-}"
         exec ${self.nixosConfigurations.tempest.config.system.build.vm}/bin/run-tempest-vm "$@"
       '';
     };
