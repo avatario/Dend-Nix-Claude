@@ -1,12 +1,34 @@
 # CHANGED: moved from modules/features/keyboard/default.nix (voidarc layout, see docs/dendritic-references.md)
 # Keyboard remapping for solanum's own peripherals (Corne v4, Dell keyboard, Razer mouse).
 # Import `keyboard` in a host to enable it; the device IDs below are specific to those devices.
+# CHANGED 2026-12-07: optional and safe on real hardware.
+#   keyboard.enable = false;          turns all of it off (one line in the host)
+#   keyboard.corne / dell / razer     per device (default: on)
+#   keyboard.openrgb                  OpenRGB service (default: on)
+# A device that isn't plugged in no longer breaks anything: kanata keeps running
+# (the NixOS kanata module sets linux-continue-if-no-devs-found) and picks the keyboard up when it's connected.
 { ... }: {
-  flake.nixosModules.keyboard = { ... }: {
-    services.hardware.openrgb.enable = true;
-    
+  flake.nixosModules.keyboard = { config, lib, ... }:
+    let
+      cfg = config.keyboard;
+      opt = desc: lib.mkOption { type = lib.types.bool; default = true; description = desc; };
+      # every kanata keyboard: pass unmapped keys through. (The NixOS module itself adds
+      # linux-continue-if-no-devs-found, so an unplugged keyboard doesn't stop kanata.)
+      defCfg = "process-unmapped-keys yes";
+    in {
+    options.keyboard = {
+      enable = opt "Keyboard / mouse remapping (kanata, keyd) and OpenRGB.";
+      corne = opt "kanata layout for the Corne v4 (Colemak-DH, games, nav layers).";
+      dell = opt "kanata layout for the Dell USB keyboard (qwerty / Colemak-DH / games).";
+      razer = opt "keyd: Razer mouse side buttons as right Shift / right Ctrl.";
+      openrgb = opt "OpenRGB server for the RGB devices.";
+    };
+
+    config = lib.mkIf cfg.enable {
+    services.hardware.openrgb.enable = cfg.openrgb;
+
     services.keyd = {
-      enable = true;
+      enable = cfg.razer;
       keyboards = {
         mouse = {
           ids = ["1532:00b2:19ad785e"];
@@ -19,13 +41,13 @@
         };
       };
     };
-    
+
     services.kanata = {
-      enable = true;
-      keyboards = {
+      enable = cfg.corne || cfg.dell;
+      keyboards = lib.optionalAttrs cfg.corne {
         fortysix = {
           devices = ["/dev/input/by-id/usb-foostan_Corne_v4_vial:f64c2b3c-event-kbd"];
-          extraDefCfg = "process-unmapped-keys yes";
+          extraDefCfg = defCfg;
           config = ''
           (defsrc
             grv  q    w    f    p    b    \        del    j    l    u    y    '    bspc
@@ -51,24 +73,24 @@
             sym (one-shot 500 ralt)
 
             ;; experimental
-            tab (tap-hold 200 200 tab alt)    
+            tab (tap-hold 200 200 tab alt)
           )
 
           (deflayer colemakdh
             @grl q    w    f    p    b    \         del  j    l    u    y    '    bspc
-            esc  a    r    s    t    g    @alt      prnt m    n    e    i    o    -   
+            esc  a    r    s    t    g    @alt      prnt m    n    e    i    o    -
             @tab z    x    c    d    v                   k    h    ,    .    /    ret
                                 @nav spc  @sym      @met @sft @ctl
           )
 
           (deflayer games
             @grl q    w    f    p    b    XX        del  j    l    u    y    '    bspc
-            esc  a    r    s    t    g    XX        prnt m    n    e    i    o    -   
+            esc  a    r    s    t    g    XX        prnt m    n    e    i    o    -
             @tab z    x    c    d    v                   k    h    ,    .    /    ret
                                 ctl  spc  lalt      @met @sft @sym
           )
 
-          (deflayer nav 
+          (deflayer nav
             @grl f1   f2   f3   f4   f5   f6        ins  XX   XX   XX   XX   XX   bspc
             esc  f7   f8   f9   f10  f11  f12       XX   left down up   rght XX   XX
             tab  f13  f14  XX   XX   XX                  XX   XX   XX   XX   XX   ret
@@ -83,9 +105,10 @@
           )
           '';
         };
+      } // lib.optionalAttrs cfg.dell {
         sixty = {
           devices = ["/dev/input/by-id/usb-DELL_Dell_USB_Wired_Entry_Keyboard-event-kbd"];
-          extraDefCfg = "process-unmapped-keys yes";
+          extraDefCfg = defCfg;
           config = ''
           (defsrc
             grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
@@ -150,5 +173,5 @@
       };
     };
   };
+  };
 }
-
