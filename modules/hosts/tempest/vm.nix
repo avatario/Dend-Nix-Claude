@@ -60,8 +60,9 @@
       # virtio-gpu has no hardware cursor planes; without virgl Mesa renders in software
       environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
       environment.sessionVariables.AQ_NO_ATOMIC = "1";
-      # the VM has no SMART disks
+      # the VM has no SMART disks; QEMU's empty floppy drive only logs I/O errors
       services.smartd.enable = lib.mkForce false;
+      boot.blacklistedKernelModules = [ "floppy" ];
     };
   };
 
