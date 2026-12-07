@@ -20,7 +20,11 @@
           (lib.getExe pkgs.tuigreet)
           "--time --remember --remember-user-session --asterisks"
           "--greeting 'Welcome to ${config.networking.hostName}'"
-          "--cmd ${lib.getExe config.programs.hyprland.package}"
+          # CHANGED 2026-12-07: Hyprland 0.53+ wants its watchdog launcher (restarts it after a
+          # crash, else it warns "started without start-hyprland"). The wrapped package's
+          # start-hyprland links to the unwrapped one, so --path points it at the wrapped
+          # Hyprland (with our Lua config).
+          "--cmd '${config.programs.hyprland.package}/bin/start-hyprland --path ${lib.getExe config.programs.hyprland.package}'"
         ];
       };
     };
