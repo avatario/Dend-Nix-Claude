@@ -65,8 +65,9 @@
       # ── App-menu front end (NEW 2026-12-07) ──
       # "BTD 700 Headset" in fuzzel: pick Connect / Disconnect / Status, the answer
       # comes back as a notification (quickshell shows it).
-      # absolute path: tempest sets no icon theme, so a bare "audio-headphones" was missing
-      icon = "${pkgs.adwaita-icon-theme}/share/icons/Adwaita/scalable/devices/audio-headphones.svg";
+      # NEW 2026-12-07: our own HDB 630 headset icon (hdb630.svg, no brand logo),
+      # by absolute path so it shows without any icon theme
+      icon = "${./hdb630.svg}";
       btd700-gui = pkgs.writeShellApplication {
         name = "btd700-gui";
         runtimeInputs = [ btd700 pkgs.fuzzel pkgs.libnotify ];

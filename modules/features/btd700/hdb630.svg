@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- HDB 630 style headset icon for the BTD 700 menu + notifications (original drawing,
+     no brand logo). Colours: custom-mirage panel / accent. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3140"/>
+      <stop offset="1" stop-color="#171B24"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9CED6"/>
+      <stop offset="1" stop-color="#6B7380"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A3F48"/>
+      <stop offset="1" stop-color="#0E1014"/>
+    </linearGradient>
+    <radialGradient id="pad" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#2B2F36"/>
+      <stop offset="1" stop-color="#111317"/>
+    </radialGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#tile)"/>
+  <rect x="4.5" y="4.5" width="119" height="119" rx="25.5" fill="none" stroke="#5CCFE6" stroke-opacity="0.35"/>
+
+  <!-- headband: padded leather arc + silver slider rail -->
+  <path d="M30 70 V58 C30 36 45 22 64 22 C83 22 98 36 98 58 V70"
+        fill="none" stroke="#0E1014" stroke-width="11" stroke-linecap="round"/>
+  <path d="M30 70 V58 C30 36 45 22 64 22 C83 22 98 36 98 58 V70"
+        fill="none" stroke="url(#band)" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- yokes -->
+  <rect x="24" y="64" width="12" height="10" rx="3" fill="#8A929E"/>
+  <rect x="92" y="64" width="12" height="10" rx="3" fill="#8A929E"/>
+
+  <!-- left cup: oval, silver rim, dark pad -->
+  <ellipse cx="30" cy="88" rx="15" ry="20" fill="#B9C0CA"/>
+  <ellipse cx="30" cy="88" rx="13" ry="18" fill="url(#cup)"/>
+  <ellipse cx="33" cy="88" rx="7"  ry="12" fill="url(#pad)"/>
+
+  <!-- right cup -->
+  <ellipse cx="98" cy="88" rx="15" ry="20" fill="#B9C0CA"/>
+  <ellipse cx="98" cy="88" rx="13" ry="18" fill="url(#cup)"/>
+  <ellipse cx="95" cy="88" rx="7"  ry="12" fill="url(#pad)"/>
+
+  <!-- Bluetooth mark (BTD 700 link), accent cyan -->
+  <path d="M58 78 L70 90 L64 96 V72 L70 78 L58 90"
+        fill="none" stroke="#5CCFE6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

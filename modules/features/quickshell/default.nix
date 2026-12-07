@@ -53,6 +53,10 @@ in {
         name = "solanoid";
         text = ''
           export QS_CONFIG_PATH=${shellConfig}
+          # icon theme for notification icons sent by name (CHANGED 2026-12-07: none was
+          # set, so every named icon drew Qt's magenta/black "missing" square)
+          export QS_ICON_THEME=Papirus-Dark
+          export XDG_DATA_DIRS="${pkgs.papirus-icon-theme}/share:${pkgs.hicolor-icon-theme}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
           exec ${pkgs.lib.getExe pkgs.quickshell} "$@"
         '';
         meta.description = "solanoid: quickshell notifications + clock popup";

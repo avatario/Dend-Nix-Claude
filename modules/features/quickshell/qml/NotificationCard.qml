@@ -2,8 +2,8 @@
 // NotificationCard.qml: ported from the old build (modules/homeManager/quickshell)
 // CHANGED: colours come from SolanoidColors.qml (generated from the colors module)
 // ════════════════════════════════════════════════════════════════════
-import QtQuick 
-import QtQuick.Controls 
+import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Widgets
@@ -19,7 +19,7 @@ Item { id: root
   property bool entering: true
   property bool exiting: false
   property string exitAction: ""
-  
+
   implicitHeight: card.implicitHeight
   height: implicitHeight
   opacity: 0
@@ -28,6 +28,25 @@ Item { id: root
   transformOrigin: Item.Center
 
   Component.onCompleted: enterAnimation.start()
+
+  // ── Icons ── CHANGED 2026-12-07 ("fix the icons in notifications")
+  // Apps send an icon NAME ("audio-headphones"), a file PATH or a URL. Names are
+  // looked up in the icon theme (solanoid sets Papirus-Dark); a name the theme
+  // lacks gives "" (icon hidden) instead of Qt's magenta/black "missing" square.
+  function iconSource(src) {
+    if (!src) return "";
+    const s = src.toString();
+    if (s.startsWith("/")) return "file://" + s;
+    if (s.startsWith("image://icon/")) return Quickshell.iconPath(s.substring(13), true);
+    if (s.indexOf("://") >= 0) return s;
+    return Quickshell.iconPath(s, true);
+  }
+  // header: the notification's own image, else the app's icon
+  readonly property string headerIcon: iconSource(notification.image)
+    || iconSource(notification.appIcon) || iconSource(notification.desktopEntry)
+  // body picture (profile photos, album art): real images only, not theme icons
+  readonly property string bodyImage: (notification.image
+    && !notification.image.toString().startsWith("image://icon/")) ? iconSource(notification.image) : ""
 
   function beginExit(action) {
     if (!root.exiting) {
@@ -59,7 +78,7 @@ Item { id: root
     case NotificationUrgency.Critical:
       return SolanoidColors.red;
     case NotificationUrgency.Low:
-      return SolanoidColors.midtone; 
+      return SolanoidColors.midtone;
     default:
       return SolanoidColors.accent;
     }
@@ -154,9 +173,11 @@ Item { id: root
           width: height
           //source: Quickshell.iconPath(notification.image, true)
           //source: notificationImage.visible ? "" : root.iconSource(notification.appIcon || notification.desktopEntry, "dialog-information")
-          source: notification.image 
+          source: root.headerIcon
+          sourceSize.width: 64
+          sourceSize.height: 64
           //Text {text: parent.source; font.pixelSize:16; color:"#FF00FF"; width: parent.parent.width; visible: true}
-          visible: source != ""
+          visible: source != "" && status !== Image.Error
           anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -196,7 +217,7 @@ Item { id: root
               height: width
               //Rectangle { width: parent.width; height: parent.height; color:"#FF00FF"}
               //source: Quickshell.iconPath(notification.appIcon || notification.desktopEntry, "image-missing")
-              source: Quickshell.iconPath(notification.appIcon, true)
+              source: root.iconSource(notification.appIcon || notification.desktopEntry)
               //source: notification.appIcon || notification.desktopEntry
               //visible: source != ""
               //Text {text: parent.source; font.pixelSize:16; color:"#FF00FF"; width: parent.parent.width}
@@ -243,10 +264,10 @@ Item { id: root
           Image { id: notificationImage
             anchors.fill: parent
             //source: root.imageSource(notification.image)
-            source: notification.image
+            source: root.bodyImage
             //visible: status === Image.Ready
             //visible: source.length > 0
-            visible: source !== ""
+            visible: source !== "" && status !== Image.Error
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             mipmap: true
