@@ -15,12 +15,6 @@
     };
 
   flake.nixosModules.nvim = moduleWithSystem ({ self', ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      ".local/state/nvim" # includes undo history (undodir default)
-      ".local/state/undo"
-    ];
-
     environment.systemPackages = [
       self'.packages.nvim
     ];

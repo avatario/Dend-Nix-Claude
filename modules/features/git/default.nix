@@ -5,11 +5,6 @@
 # ══════════════════════════════════════════════════════════════════════
 { ... }: {
   flake.nixosModules.git = { ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      "keys" # git SSH key (core.sshCommand)
-    ];
-
     programs.git = {
       enable = true;
       config = {

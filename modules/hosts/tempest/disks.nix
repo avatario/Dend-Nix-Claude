@@ -55,6 +55,13 @@
                 mountOptions = [ "subvol=nix" "compress=zstd" "noatime" ];
                 mountpoint = "/nix";
               };
+              # NEW 2026-12-07: /home is a real subvolume, not tmpfs + preservation binds,
+              # so everything in the home survives a reboot. Existing install: see
+              # docs/home-subvolume.md (one-time move from /persist/home).
+              "/home" = {
+                mountOptions = [ "subvol=home" "compress=zstd" "noatime" ];
+                mountpoint = "/home";
+              };
             };
           };
         };

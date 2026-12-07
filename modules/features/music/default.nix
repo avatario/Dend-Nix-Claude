@@ -50,12 +50,6 @@
       };
 
       config = {
-        # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-        persist.home.directories = [
-          ".local/share/mpd" # database + playlists
-          ".local/state/mpd" # queue / playback state
-        ];
-
         environment.systemPackages = [ rmpc pkgs.mpd pkgs.spotdl ];
 
         # ── mpd (user service) ──

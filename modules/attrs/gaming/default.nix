@@ -11,13 +11,6 @@
   unfree.packages = [ "steam" "steam-unwrapped" "steam-original" "steam-run" ];
 
   flake.nixosModules.gaming = { pkgs, ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      ".local/share/Steam"         # Steam + games
-      ".local/share/PrismLauncher" # Minecraft instances
-      ".config/r2modmanPlus-local" # mod profiles
-    ];
-
 
     # ── Steam ──
     programs.steam = {

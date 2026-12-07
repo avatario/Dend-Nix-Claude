@@ -40,11 +40,6 @@
         nativeMessagingHosts = [ pkgs.keepassxc ]; # KeePassXC-Browser ↔ KeePassXC
       };
     in {
-      # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-      persist.home.directories = [
-        ".config/zen" # profile: bookmarks, logins, add-on data
-      ];
-
       environment.systemPackages = [ zen ];
 
       # ── Default browser for apps and terminals ──

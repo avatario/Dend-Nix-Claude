@@ -5,13 +5,6 @@
 # ══════════════════════════════════════════════════════════════════════
 { ... }: {
   flake.nixosModules.gameDev = { pkgs, ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      ".config/VSCodium"
-      ".local/share/godot" # editor settings, export templates
-      ".config/godot"
-    ];
-
     environment.systemPackages = with pkgs; [
       godot_4   # engine
       ldtk      # 2D level editor

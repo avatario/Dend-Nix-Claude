@@ -72,13 +72,6 @@
 
   # ── NixOS side: login shell + the tools the hooks call ─────────────
   flake.nixosModules.zsh = moduleWithSystem ({ self', ... }: { pkgs, ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      ".local/share/atuin"  # shell history (the only history, Q4)
-      ".local/share/zoxide"
-      ".local/share/direnv" # allowed .envrc files
-    ];
-
     programs.zsh.enable = true;
     users.defaultUserShell = self'.packages.zsh;
 

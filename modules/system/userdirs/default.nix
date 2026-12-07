@@ -7,15 +7,6 @@
 # ══════════════════════════════════════════════════════════════════════
 { ... }: {
   flake.nixosModules.userDirs = { pkgs, ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      "documents"
-      "pictures"
-      "downloads"
-      "videos"
-      "music" # local music (mpd itself reads the NAS)
-    ];
-
     environment.systemPackages = [ pkgs.xdg-user-dirs ];
 
     # ── Folder names (relative to $HOME) ──

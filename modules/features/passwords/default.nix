@@ -26,12 +26,6 @@
 
   # ── NixOS side ─────────────────────────────────────────────────────
   flake.nixosModules.passwords = { pkgs, ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      { directory = ".gnupg"; mode = "0700"; } # pass keys
-      ".config/keepassxc"
-    ];
-
     environment.systemPackages = with pkgs; [
       pass-wayland # `pass`, copies with wl-copy
       keepassxc

@@ -51,12 +51,6 @@
           { directory = "/var/lib/private"; mode = "0700"; }  # Ollama models (DynamicUser state)
           "/var/lib/fastflowlm"
         ];
-        persist.home.directories = [
-          "models"             # personal model files
-          ".cache/huggingface" # vLLM / SGLang / torch model downloads
-          ".cache/llama.cpp"   # llama.cpp -hf downloads
-          ".cache/flm"         # FastFlowLM per-user models
-        ];
 
         # ── Binary cache for the packages below ────────────────────────
         # Third-party cache: you trust hellas.ai's signing key for these builds.

@@ -1,11 +1,6 @@
 # CHANGED: moved from modules/features/desktop/audio.nix (voidarc layout, see docs/dendritic-references.md)
 {...}:{
   flake.nixosModules.audio = {...}: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      ".local/state/wireplumber"
-    ];
-
 
     services.pulseaudio.enable = false;
     security.rtkit.enable = true;

@@ -9,15 +9,6 @@
     persist.directories = [
       "/var/lib/waydroid" # Android image and containers
     ];
-    persist.home.directories = [
-      ".local/share/waydroid"
-      ".config/dolphin-emu"
-      ".local/share/dolphin-emu" # saves
-      ".config/Cemu"
-      ".local/share/Cemu"        # saves
-      ".config/retroarch"        # saves, states, config
-    ];
-
     environment.systemPackages = with pkgs; [
       dolphin-emu                                    # GameCube / Wii
       cemu                                           # Wii U

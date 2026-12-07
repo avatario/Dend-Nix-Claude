@@ -8,17 +8,6 @@
   unfree.packages = [ "obsidian" ];
 
   flake.nixosModules.desktopApps = { lib, pkgs, ... }: {
-    # ── State kept across reboots (tmpfs root) ── NEW: per-feature persistence
-    persist.home.directories = [
-      ".config/obsidian"         # vault list, settings
-      ".config/vesktop"          # Discord login
-      ".config/qBittorrent"
-      ".local/share/qBittorrent" # torrents in progress
-      ".config/digikam"
-      ".local/share/digikam"
-      ".config/obs-studio"       # scenes, profiles
-    ];
-
 
     environment.systemPackages = with pkgs; [
       # ── Notes and photos ──
