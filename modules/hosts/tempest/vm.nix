@@ -24,8 +24,8 @@
         # guest renders in software = works everywhere incl. WSLg; or virgl with GL).
         qemu.options = [ "-vga none" ];
 
-        # Same layout as the real disks.nix: tmpfs root, /persist and /home kept.
-        # The VM's one disk image is /persist; /home is a folder on it.
+        # Same layout as the real disks.nix: tmpfs root + /persist (the VM's one disk
+        # image). Home folders are kept by preservation, as on the real machine.
         fileSystems."/" = lib.mkForce {
           device = "tmpfs";
           fsType = "tmpfs";
@@ -36,26 +36,11 @@
           fsType = "ext4";
           neededForBoot = true;
         };
-        fileSystems."/home" = {
-          device = "/persist/home";
-          fsType = "none";
-          options = [ "bind" "x-systemd.requires-mounts-for=/persist" ];
-          depends = [ "/persist" ];
-        };
       };
 
       # Test passwords, VM only (the real host reads /persist/passwords/<user>)
       users.users.solanum = { hashedPasswordFile = lib.mkForce null; initialPassword = lib.mkOverride 10 "test"; };
       users.users.sheogorath = { hashedPasswordFile = lib.mkForce null; initialPassword = lib.mkOverride 10 "test"; };
-      # a fresh disk image has no /persist/home yet; make it before /home is bind-mounted
-      systemd.services.vm-home-source = {
-        description = "Create /persist/home for the VM's /home bind mount";
-        unitConfig = { DefaultDependencies = false; RequiresMountsFor = "/persist"; };
-        before = [ "home.mount" ];
-        requiredBy = [ "home.mount" ];
-        serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
-        script = "mkdir -p -m 0755 /persist/home";
-      };
 
       # virtio-gpu has no hardware cursor planes; without virgl Mesa renders in software
       environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";

@@ -3,8 +3,8 @@
 # NEW (2026-12-06, per-feature persistence as in megadots): a feature says what must
 # survive a reboot next to the thing that creates it, e.g. in features/llm:
 #   persist.directories = [ "/var/lib/fastflowlm" ];
-# CHANGED 2026-12-07: no home entries. /home is its own btrfs subvolume (hosts/<h>/disks.nix),
-# so everything in it is kept; persist.* is only for the tmpfs root.
+# CHANGED 2026-12-07: no home entries. Every normal user's whole home folder is kept
+# (system/preservation), so features list only system paths here.
 # Imported by core, so the options exist on every host. They only take effect on hosts
 # that also import `preservation` (tmpfs root); elsewhere they are ignored.
 # Entries use preservation's format: a path, or { directory = …; mode = …; user = …; }.

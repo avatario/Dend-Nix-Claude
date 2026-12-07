@@ -1,8 +1,9 @@
 # CHANGED: moved from modules/features/preservation/default.nix (voidarc layout, see docs/dendritic-references.md)
 # Persistence for hosts whose / is a tmpfs. The host must define a
 # fileSystems."/persist" (or a disko mountpoint) that holds the real data.
-# CHANGED 2026-12-07: /home is not handled here. It is a real filesystem of its own
-# (tempest: btrfs subvolume "home"), so the whole home survives a reboot.
+# CHANGED 2026-12-07 (again): /home is a normal folder on the tmpfs root, as on any
+# NixOS. Every normal user's home folder (/home/<user>) is kept whole: it is
+# bind-mounted from <persist.root>/home/<user>, so everything in it survives a reboot.
 { inputs, ... }: {
   # NEW: input declared here (flake-file), not in flake.nix
   flake-file.inputs.preservation.url = "github:nix-community/preservation";
@@ -10,6 +11,13 @@
   flake.nixosModules.preservation = { config, lib, ... }:
     let
       cfg = config.persist; # options: system/preservation/persist.nix
+      # users.users.<name> with isNormalUser: their home folders are kept
+      homes = lib.mapAttrsToList (_: u: {
+        directory = u.home;
+        user = u.name;
+        inherit (u) group;
+        mode = u.homeMode;
+      }) (lib.filterAttrs (_: u: u.isNormalUser && u.createHome) config.users.users);
     in {
     imports = [ inputs.preservation.nixosModules.preservation ];
 
@@ -40,7 +48,7 @@
           "/var/lib/upower"
           "/var/lib/cups"
           "/etc/NetworkManager/system-connections"
-        ] ++ cfg.directories;
+        ] ++ homes ++ cfg.directories;
       };
     };
   };
