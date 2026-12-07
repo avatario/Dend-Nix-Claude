@@ -63,7 +63,7 @@ Status: ✅ already in tempest · 🟡 partly / different · ❌ missing (to dec
 | GPU | nvidia | AMD gfx1151 + NPU + ROCm/LLM stack | ✅ (new hardware) |
 | Keyboard | keymap module, QMK/VIA/Vial udev rules | keyboard feature exists, **not imported**; no QMK udev | ❌ |
 | Controllers | hardware.steam-hardware, antimicrox | steam enabled (steam-hardware comes with it) | 🟡 |
-| Headset dongle | btd700ctl flake (`rev = "main"`), `echo '4\nq\n' \| nix run` to connect | `btd700` feature: CLI (`btd700 connect`), auto-connect on plug-in/login, PipeWire sink daemon, uaccess udev | ✅ (done) |
+| Headset dongle | btd700ctl flake (`rev = "main"`), `echo '4\nq\n' \| nix run` to connect | `btd700` feature: Rust CLI (`btd700 connect`, std only, own flake in `_rs/`), auto-connect on plug-in/login, PipeWire sink daemon, uaccess udev | ✅ (done) |
 | Network debug | wireshark | none | ❌ |
 | NAS | 4 CIFS automounts on 10.0.0.68 + DadNAS 10.0.0.12 under /mnt/NAS | `nas` feature: one share at /mnt/nas, unset | 🟡 |
 | IPFS | kubo (disabled) | none | — (skip) |

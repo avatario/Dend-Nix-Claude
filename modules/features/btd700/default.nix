@@ -2,10 +2,11 @@
 # Feature: btd700 — Sennheiser BTD 700 dongle for the HDB 630 headphones
 # NEW (backlog "btd700 tool to pair"): replaces the old pkgs/btd700 flake and
 # `echo '4\nq\n' | nix run $BTD700` with:
-#   • `btd700` — a real CLI (btd700.c): connect / disconnect / status / info / mode / codec
+#   • `btd700` — CHANGED 2026-12-07: tiny Rust CLI (_rs/, std only, no crates):
+#     connect [secs] / disconnect / status. Talks to /dev/hidraw directly.
 #   • auto-connect: plugging in the dongle, or logging in with it plugged in,
 #     reconnects the headset (user unit btd700-connect, started by udev)
-#   • btd700d — upstream daemon: makes the dongle the default PipeWire output
+#   • btd700d — upstream C daemon (package btd700d): makes the dongle the default PipeWire output
 #     while the headset is connected, and switches back afterwards
 #   • udev rule: the logged-in user gets the dongle (uaccess), no world-writable 0666
 # The dongle itself is a standard USB audio device; no kernel driver is needed.
@@ -17,9 +18,22 @@
     flake = false;
   };
 
-  # ── Package: upstream library + daemon + our CLI ───────────────────
   perSystem = { pkgs, ... }: {
-    packages.btd700 = pkgs.stdenv.mkDerivation {
+    # ── Package: the CLI (Rust, _rs/; also a flake of its own there) ── `nix run .#btd700 -- status`
+    packages.btd700 = pkgs.rustPlatform.buildRustPackage {
+      pname = "btd700";
+      version = "0.2.0";
+      src = ./_rs;
+      cargoLock.lockFile = ./_rs/Cargo.lock;
+      meta = {
+        description = "Connect the headset to a Sennheiser BTD 700 dongle";
+        mainProgram = "btd700";
+        platforms = pkgs.lib.platforms.linux;
+      };
+    };
+
+    # ── Package: upstream daemon (PipeWire sink switcher) + the old menu ──
+    packages.btd700d = pkgs.stdenv.mkDerivation {
       pname = "btd700ctl";
       version = "0.1-unstable-${builtins.substring 0 8 inputs.btd700ctl.lastModifiedDate}";
       src = inputs.btd700ctl;   # pinned in flake.lock
@@ -27,24 +41,16 @@
       nativeBuildInputs = with pkgs; [ cmake pkg-config ];
       buildInputs = [ pkgs.hidapi ];
 
-      # Upstream builds the static library, btd700d and the demo menu; add our CLI.
-      postBuild = ''
-        $CC -std=c99 -D_POSIX_C_SOURCE=200809L -O2 -Wall \
-          -I$src/include ${./btd700.c} libbtd700ctl.a \
-          $(pkg-config --libs hidapi-hidraw) -o btd700
-      '';
-
       # Upstream installs btd700d (+ a user unit pointing at /usr/local, replaced below).
       postInstall = ''
-        install -Dm755 btd700 $out/bin/btd700
         install -Dm755 btd700_example $out/bin/btd700-menu   # the old interactive menu
         rm -rf $out/lib/systemd
       '';
 
       meta = {
-        description = "Sennheiser BTD 700 dongle control (CLI, menu, PipeWire sink daemon)";
+        description = "Sennheiser BTD 700 PipeWire sink daemon + interactive menu";
         homepage = "https://github.com/sobalap/btd700ctl";
-        mainProgram = "btd700";
+        mainProgram = "btd700d";
         platforms = pkgs.lib.platforms.linux;
       };
     };
@@ -54,8 +60,9 @@
   flake.nixosModules.btd700 = moduleWithSystem ({ self', ... }: { pkgs, ... }:
     let
       btd700 = self'.packages.btd700;
+      btd700d = self'.packages.btd700d;
     in {
-      environment.systemPackages = [ btd700 ];
+      environment.systemPackages = [ btd700 btd700d ];
 
       # ── udev: access for the logged-in user + auto-connect on plug-in ──
       # 70- sorts before 73-seat-late, which applies the uaccess tag.
@@ -87,7 +94,7 @@
         wantedBy = [ "default.target" ];
         path = [ pkgs.wireplumber ];
         serviceConfig = {
-          ExecStart = "${btd700}/bin/btd700d";
+          ExecStart = "${btd700d}/bin/btd700d";
           Restart = "on-failure";
           RestartSec = 5;
         };

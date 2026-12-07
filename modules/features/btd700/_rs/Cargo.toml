@@ -1,0 +1,13 @@
+[package]
+name = "btd700"
+version = "0.2.0"
+edition = "2021"
+description = "Connect the headset to a Sennheiser BTD 700 dongle (std only)"
+license = "LGPL-2.1-only"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
