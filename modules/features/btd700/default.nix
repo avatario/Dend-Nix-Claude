@@ -65,6 +65,8 @@
       # ── App-menu front end (NEW 2026-12-07) ──
       # "BTD 700 Headset" in fuzzel: pick Connect / Disconnect / Status, the answer
       # comes back as a notification (quickshell shows it).
+      # absolute path: tempest sets no icon theme, so a bare "audio-headphones" was missing
+      icon = "${pkgs.adwaita-icon-theme}/share/icons/Adwaita/scalable/devices/audio-headphones.svg";
       btd700-gui = pkgs.writeShellApplication {
         name = "btd700-gui";
         runtimeInputs = [ btd700 pkgs.fuzzel pkgs.libnotify ];
@@ -77,10 +79,10 @@
             Status)     cmd=(status) ;;
             *) exit 0 ;;
           esac
-          [ "$choice" = Connect ] && notify-send -a btd700 -i audio-headphones "BTD 700" "Connecting…"
+          [ "$choice" = Connect ] && notify-send -a btd700 -i ${icon} "BTD 700" "Connecting…"
           if out=$(btd700 "''${cmd[@]}" 2>&1); then urgency=normal; else urgency=critical; fi
           [ -n "$out" ] || out="done"
-          notify-send -a btd700 -u "$urgency" -i audio-headphones "BTD 700: $choice" "''${out#btd700: }"
+          notify-send -a btd700 -u "$urgency" -i ${icon} "BTD 700: $choice" "''${out#btd700: }"
         '';
       };
       btd700-desktop = pkgs.makeDesktopItem {
@@ -89,7 +91,7 @@
         genericName = "Bluetooth headset";
         comment = "Connect, disconnect or check the HDB 630 on the Sennheiser BTD 700 dongle";
         exec = "${btd700-gui}/bin/btd700-gui";
-        icon = "audio-headphones";
+        inherit icon;
         categories = [ "AudioVideo" "Audio" "Settings" ];
         keywords = [ "bluetooth" "headphones" "sennheiser" "btd700" "hdb630" ];
       };
