@@ -19,6 +19,8 @@
 # BIOS: UMA frame buffer at its minimum (GPU memory comes from GTT instead),
 # Secure Boot off (systemd-boot is unsigned), TPM (fTPM) on.
 # Don't hard-code NIC names: a BIOS update renamed them (enp7s0 → enp97s0).
+# Platform tuning (CHANGED 2026-12-07): zram-tuned VM sysctls, BBR + fq on the 10GbE,
+# watchdogs off (fewer interrupts/jitter on a desktop), tuned accelerator-performance.
 # ══════════════════════════════════════════════════════════════════════
 { inputs, ... }: {
   # NEW: input declared here (flake-file). Its own nixpkgs is kept on purpose:
@@ -80,14 +82,26 @@
     }];
 
     boot = {
-      kernelModules = [ "amdxdna" ];       # NPU (autoloads too; listed so it's always there)
       kernelParams = [
         "amd_pstate=active"
         "iommu=pt"                          # (was from nix-strix-halo tuning)
         # GPU memory on demand: both values, or the limit is not applied reliably
         "ttm.pages_limit=${gttPages}"
         "ttm.page_pool_size=${gttPages}"
+        "nowatchdog"                        # no soft-lockup/NMI watchdog timers on a desktop
       ];
+      kernelModules = [ "amdxdna" "tcp_bbr" ]; # NPU (autoloads too) · BBR
+      kernel.sysctl = {
+        # swap goes to zram (RAM, compressed): swap early, no read-ahead
+        "vm.swappiness" = 180;
+        "vm.page-cluster" = 0;
+        "vm.watermark_boost_factor" = 0;
+        "vm.watermark_scale_factor" = 125;
+        "kernel.nmi_watchdog" = 0;
+        # 10GbE + Wi-Fi 7: BBR congestion control with fair queueing
+        "net.core.default_qdisc" = "fq";
+        "net.ipv4.tcp_congestion_control" = "bbr";
+      };
       tmp.useTmpfs = true;                  # (was from nix-strix-halo tuning)
       # MT7925: stops the freezes after resume reported on AMD machines
       extraModprobeConfig = ''
