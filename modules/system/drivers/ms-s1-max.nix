@@ -48,7 +48,9 @@
             echo "  GTT  (shared RAM):     $(gib <"$d/mem_info_gtt_total"), used $(gib <"$d/mem_info_gtt_used")"
           done
           echo "Vulkan heaps (what games see):"
-          vulkaninfo 2>/dev/null | awk '/memoryHeaps\[/{h=$0} /size *=/{ if (h) { print "  " h " " $0; h="" } } /flags:.*DEVICE_LOCAL/{print "    device-local"}' | head -12
+          # first GPU only; device-local heaps are what a game counts as "VRAM"
+          heaps=$(vulkaninfo 2>/dev/null | awk '/memoryHeaps:/{on=1} /memoryTypes:/{exit} on && /memoryHeaps\[|size *=|DEVICE_LOCAL/' | sed 's/^[[:space:]]*/  /' || true)
+          echo "''${heaps:-  (vulkaninfo found no GPU)}"
         '';
       };
     in {
