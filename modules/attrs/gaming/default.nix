@@ -9,6 +9,7 @@
 # CHANGED 2026-12-07 ("FSR 4 and 4.1 not visible in Cyberpunk"):
 #   • GE-Proton comes from nixos-unstable (11-14; 26.05 has 11-1, from before the
 #     RDNA3 FSR 4.1 support). Pick it per game: Properties → Compatibility → GE-Proton.
+#     Proton-CachyOS is there too (also unstable); it does the FSR 4 upgrade by itself.
 #   • PROTON_FSR4_UPGRADE=1 for every Proton game: games with FSR 3.1 (Cyberpunk)
 #     get AMD's FSR 4 DLL (4.1.x), on RDNA3/3.5 too (the old PROTON_FSR4_RDNA3_UPGRADE
 #     is obsolete). The game menu may still say "FSR 3"; check with the watermark:
@@ -31,7 +32,11 @@
       remotePlay.openFirewall = true;               # Steam Remote Play / Link
       localNetworkGameTransfers.openFirewall = true; # copy games between PCs on the LAN
       gamescopeSession.enable = true;               # "Steam (gamescope)" big-picture session
-      extraCompatPackages = [ pkgs-unstable.proton-ge-bin ]; # GE-Proton (newest; see top)
+      # extra compatibility tools, both from nixos-unstable (see top)
+      extraCompatPackages = [
+        pkgs-unstable.proton-ge-bin      # "GE-Proton…"
+        pkgs-unstable.proton-cachyos-bin # "Proton-CachyOS": FSR 4 upgrade on by itself
+      ];
       extest.enable = true;                         # NEW (old build): Steam Input works on Wayland
       protontricks.enable = true;                   # winetricks for a game's prefix
     };
