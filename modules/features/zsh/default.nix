@@ -71,14 +71,20 @@
     });
 
   # ── NixOS side: login shell + the tools the hooks call ─────────────
-  flake.nixosModules.zsh = moduleWithSystem ({ self', ... }: { pkgs, ... }: {
+  flake.nixosModules.zsh = moduleWithSystem ({ self', ... }: { lib, pkgs, ... }: {
     programs.zsh.enable = true;
     users.defaultUserShell = self'.packages.zsh;
+    # CHANGED 2026-12-07 (foot opened zsh's first-run wizard, no settings): NixOS writes
+    # the login shell as /run/current-system/sw/bin/zsh, and programs.zsh puts the PLAIN
+    # zsh there. hiPrio makes that path the wrapped zsh (ZDOTDIR = the config above).
 
     # direnv with nix-direnv (`use flake` in .envrc), backlog "direnv"
     programs.direnv.enable = true;
 
     # backlog "atuin": shell history search; `atuin login` to sync (optional)
-    environment.systemPackages = with pkgs; [ atuin zoxide eza bat fastfetch fzf ];
+    environment.systemPackages = with pkgs; [
+      (lib.hiPrio self'.packages.zsh)
+      atuin zoxide eza bat fastfetch fzf
+    ];
   });
 }
