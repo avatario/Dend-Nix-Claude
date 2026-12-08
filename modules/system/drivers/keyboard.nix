@@ -5,27 +5,56 @@
 #   keyboard.enable = false;          turns all of it off (one line in the host)
 #   keyboard.corne / dell / razer     per device (default: on)
 #   keyboard.openrgb                  OpenRGB service (default: on)
-# A device that isn't plugged in no longer breaks anything: kanata keeps running
-# (the NixOS kanata module sets linux-continue-if-no-devs-found) and picks the keyboard up when it's connected.
+# CHANGED 2026-12-07 (recovered from the old build, anna-s-h/dotfiles b0cd3de
+# modules/features/_keyboard, which was never wired in): conditional on the device.
+#   • Each kanata keyboard runs ONLY while its keyboard is plugged in: udev starts
+#     kanata-<name> when the device appears, and the service is bound to the device,
+#     so it stops when it's unplugged. Nothing runs at boot without the keyboard.
+#   • Corne plugged in → kanata layout AND the xkb patch (_keyboard/keymap.xkb: RAlt
+#     symbol/number layer for the @sym key). kanata's output device for the Corne is
+#     named "kanata-corne"; Hyprland applies the keymap to that device only
+#     (features/hyprland: hl.device "kanata-corne" → /etc/keyboard/corne.xkb).
 { ... }: {
-  flake.nixosModules.keyboard = { config, lib, ... }:
+  flake.nixosModules.keyboard = { config, lib, utils, ... }:
     let
       cfg = config.keyboard;
       opt = desc: lib.mkOption { type = lib.types.bool; default = true; description = desc; };
       # every kanata keyboard: pass unmapped keys through. (The NixOS module itself adds
-      # linux-continue-if-no-devs-found, so an unplugged keyboard doesn't stop kanata.)
+      # linux-continue-if-no-devs-found.)
       defCfg = "process-unmapped-keys yes";
+
+      corneDev = "/dev/input/by-id/usb-foostan_Corne_v4_vial:f64c2b3c-event-kbd";
+      dellDev = "/dev/input/by-id/usb-DELL_Dell_USB_Wired_Entry_Keyboard-event-kbd";
+      # kanata keyboard name → its device, for the keyboards that are switched on
+      kanataDevs = lib.optionalAttrs cfg.corne { fortysix = corneDev; }
+        // lib.optionalAttrs cfg.dell { sixty = dellDev; };
+      # systemd's unit for a device path (exists while the device is plugged in)
+      deviceUnit = dev: "${utils.escapeSystemdPath dev}.device";
     in {
     options.keyboard = {
       enable = opt "Keyboard / mouse remapping (kanata, keyd) and OpenRGB.";
-      corne = opt "kanata layout for the Corne v4 (Colemak-DH, games, nav layers).";
-      dell = opt "kanata layout for the Dell USB keyboard (qwerty / Colemak-DH / games).";
+      corne = opt "Corne v4, while it is plugged in: kanata layout (Colemak-DH, games, nav) + the xkb symbol patch.";
+      dell = opt "kanata layout for the Dell USB keyboard (qwerty / Colemak-DH / games), while it is plugged in.";
       razer = opt "keyd: Razer mouse side buttons as right Shift / right Ctrl.";
       openrgb = opt "OpenRGB server for the RGB devices.";
     };
 
     config = lib.mkIf cfg.enable {
     services.hardware.openrgb.enable = cfg.openrgb;
+
+    # ── kanata only while its keyboard is plugged in ──
+    # udev: tag the keyboard for systemd (→ a .device unit) and pull in its kanata service
+    services.udev.extraRules = lib.concatStrings (lib.mapAttrsToList (name: dev: ''
+      SUBSYSTEM=="input", SYMLINK=="${lib.removePrefix "/dev/" dev}", TAG+="systemd", ENV{SYSTEMD_WANTS}+="kanata-${name}.service"
+    '') kanataDevs);
+    systemd.services = lib.mapAttrs' (name: dev: lib.nameValuePair "kanata-${name}" {
+      wantedBy = lib.mkForce [ ];        # not at boot: udev starts it when the keyboard is there
+      bindsTo = [ (deviceUnit dev) ];    # unplugged → stopped
+      after = [ (deviceUnit dev) ];
+    }) kanataDevs;
+
+    # ── xkb patch for the Corne (Hyprland loads it for the "kanata-corne" device) ──
+    environment.etc."keyboard/corne.xkb" = lib.mkIf cfg.corne { source = ./_keyboard/keymap.xkb; };
 
     services.keyd = {
       enable = cfg.razer;
@@ -46,8 +75,12 @@
       enable = cfg.corne || cfg.dell;
       keyboards = lib.optionalAttrs cfg.corne {
         fortysix = {
-          devices = ["/dev/input/by-id/usb-foostan_Corne_v4_vial:f64c2b3c-event-kbd"];
-          extraDefCfg = defCfg;
+          devices = [ corneDev ];
+          # named output device: Hyprland gives exactly this device the xkb patch
+          extraDefCfg = ''
+            ${defCfg}
+            linux-output-device-name kanata-corne
+          '';
           config = ''
           (defsrc
             grv  q    w    f    p    b    \        del    j    l    u    y    '    bspc
@@ -107,7 +140,7 @@
         };
       } // lib.optionalAttrs cfg.dell {
         sixty = {
-          devices = ["/dev/input/by-id/usb-DELL_Dell_USB_Wired_Entry_Keyboard-event-kbd"];
+          devices = [ dellDev ];
           extraDefCfg = defCfg;
           config = ''
           (defsrc

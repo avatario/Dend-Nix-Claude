@@ -108,7 +108,7 @@ in {
 
         dofile("${./hyprland.lua}")
       '';
-      # add xkbFile = "${../keyboard/keymap.xkb}";
+      # Corne xkb patch: hyprland.lua hl.device "kanata-corne" (file from system/drivers/keyboard.nix)
     });
 
   # ── NixOS side ─────────────────────────────────────────────────────

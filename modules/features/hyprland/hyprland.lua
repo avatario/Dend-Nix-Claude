@@ -45,13 +45,20 @@ hl.config({
     input = {
         float_switch_override_focus = 0,
         follow_mouse = 2,
-        --kb_file = nix.xkbFile, 
     },
     misc = {
         enable_anr_dialog = false,
         focus_on_activate = true,
         key_press_enables_dpms = true,
     },
+})
+
+-- Corne v4 (through kanata): RAlt symbol/number layer. CHANGED 2026-12-07.
+-- The device only exists while the Corne is plugged in (system/drivers/keyboard.nix),
+-- so other keyboards keep the normal layout.
+hl.device({
+    name = "kanata-corne",
+    kb_file = "/etc/keyboard/corne.xkb",
 })
 
 -- ── Autostart ───────────────────────────────────────────────────────
