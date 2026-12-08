@@ -28,7 +28,7 @@
     in {
 
       # ── nix-strix-halo modules ───────────────────────────────────────
-      # (default + tuning are imported by msS1Max; import each module only once)
+      # (default is imported by msS1Max, which also sets the GPU memory; import each module only once)
       imports = [
         inputs.nix-strix-halo.nixosModules.fastflowlm   # NPU server + iommu=pt
         inputs.nix-strix-halo.nixosModules.rpc-server   # llama.cpp RPC workers (multi-box)
